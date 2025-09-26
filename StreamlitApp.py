@@ -1,14 +1,9 @@
-# import os
-# import json
-# from dotenv import load_dotenv
-# from langchain.prompts import PromptTemplate
-# from langchain.chat_models import ChatOpenAI
-# from langchain.chains import LLMChain
-# from langchain.chains import SequentialChain
+
 import streamlit as st
 from PyPDF2 import PdfReader
 from src.docs_summarizer import summarizer_chain
 from src.mcq_generator import mcq_chain 
+from src.answer_mcq import mcq_answering_chain
 
 
 
@@ -22,7 +17,8 @@ with st.form("my_form"):
     number_of_mcqs = st.number_input("Number of MCQs to Generate", min_value=1, max_value=50, value=5)
     submit_generate_mcq = st.form_submit_button(label="Generate  MCQs")
     submit_summarize = st.form_submit_button(label="Summarize Document")
-if submit_generate_mcq or submit_summarize:
+    submit_answer_mcq=st.form_submit_button(label="Answer MCQs")
+if submit_generate_mcq or submit_summarize or submit_answer_mcq:
     if uploaded_file is not None:
         reader = PdfReader(uploaded_file)
         text = ""
@@ -53,6 +49,16 @@ if submit_generate_mcq or submit_summarize:
                     )
                 st.subheader("Generated MCQs")
                 st.write(mcq_output['reviewed_questions'])
+        if submit_answer_mcq:
+            with st.spinner("Answering the MCQs..."):
+                response=mcq_answering_chain(
+                    {
+                    'questions':text
+                    }
+                )
+                st.subheader("Answered MCQs")
+                st.write(response['reviewed_answers'])
+        
     else:
         st.warning("Please upload a PDF document to proceed.")
     
@@ -64,3 +70,4 @@ if submit_generate_mcq or submit_summarize:
 
 # st.title("Streamlit is Working 🚀")
 # st.write("Hello, Mauricious! If you see this, Streamlit is running fine.")
+
